@@ -487,16 +487,19 @@ function renderCard(s, rank, ranks){
 
     // ヒーロー数値: 最大上値余地 + 底値からの上昇%
     const maxUpside = targets.length ? Math.max(...targets.map(t => t.pct)) : null;
+    const maxUpsideTarget = targets.length ? targets.reduce((a,b) => a.pct > b.pct ? a : b) : null;
     const refBottom = supportBot || dailyLow;
     const fromBottomPct = (refBottom && price > 0) ? ((price - refBottom) / refBottom * 100) : null;
 
     const heroHtml = `<div class="upside-hero">
       ${maxUpside != null ? `<div class="upside-hero-item">
         <div class="upside-big-num">+${maxUpside.toFixed(1)}%</div>
-        <div class="upside-big-label">最大上値余地</div>
+        ${maxUpsideTarget ? `<div style="font-size:12px;font-weight:800;color:#15803d;margin:1px 0">¥${Math.round(maxUpsideTarget.price).toLocaleString()}</div>` : ''}
+        <div class="upside-big-label">最大上値余地(${maxUpsideTarget ? maxUpsideTarget.label : ''})</div>
       </div>` : ''}
       ${fromBottomPct != null ? `<div class="upside-hero-item">
         <div class="bottom-pct-num${fromBottomPct <= 5 ? ' near-bottom' : ''}">${fromBottomPct >= 0 ? '+' : ''}${fromBottomPct.toFixed(1)}%</div>
+        <div style="font-size:12px;font-weight:800;color:#374151;margin:1px 0">底:¥${Math.round(refBottom).toLocaleString()}</div>
         <div class="upside-big-label">底値から上昇</div>
       </div>` : ''}
     </div>`;
