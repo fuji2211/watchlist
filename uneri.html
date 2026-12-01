@@ -339,10 +339,12 @@ function renderCard(s, rank, ranks){
     const heroHtml = `<div class="box-zone-hero">
       <div class="box-zone-hero-item">
         <div class="box-upside-num">${hasBox ? '+'+upside.toFixed(1)+'%' : '--'}</div>
+        ${hasBox ? `<div style="font-size:12px;font-weight:800;color:#1e40af;margin:1px 0">¥${Math.round(box.resistance).toLocaleString()}</div>` : ''}
         <div class="box-upside-label">レジスタンスまで</div>
       </div>
       <div class="box-zone-hero-item">
         <div class="box-fromsup-num${fromSup <= 5 ? ' near' : ''}">${hasBox ? (fromSup >= 0 ? '+' : '')+fromSup.toFixed(1)+'%' : '--'}</div>
+        ${hasBox ? `<div style="font-size:12px;font-weight:800;color:#374151;margin:1px 0">S:¥${Math.round(box.support).toLocaleString()}</div>` : ''}
         <div class="box-fromsup-label">サポートから上昇</div>
       </div>
     </div>`;
