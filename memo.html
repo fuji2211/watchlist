@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>相場メモ</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Meiryo',sans-serif;background:#0f0f0f;color:#e0e0e0;font-size:14px;line-height:1.7}
+h1{font-size:18px;padding:16px;background:#1a1a1a;border-bottom:1px solid #333;position:sticky;top:0;z-index:10;color:#fff}
+h1 span{font-size:12px;color:#888;margin-left:8px}
+.toc{padding:12px 16px;background:#111;border-bottom:1px solid #2a2a2a}
+.toc h2{font-size:11px;color:#666;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.toc ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.toc a{color:#60a5fa;font-size:12px;text-decoration:none;background:#1e3a5f;padding:3px 8px;border-radius:4px;white-space:nowrap}
+.memo{border-bottom:2px solid #2a2a2a;padding:0 0 24px}
+.memo-header{padding:14px 16px 10px;background:#161616;border-bottom:1px solid #2a2a2a;position:sticky;top:49px;z-index:9}
+.memo-date{font-size:16px;font-weight:700;color:#fbbf24}
+.memo-title{font-size:12px;color:#9ca3af;margin-top:2px}
+.memo-body{padding:14px 16px}
+.section{margin-bottom:18px}
+.sec-title{font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #2a2a2a}
+.events{display:flex;flex-direction:column;gap:4px}
+.event{display:flex;gap:10px;padding:5px 8px;border-radius:6px;background:#1a1a1a}
+.event-day{min-width:60px;font-size:12px;color:#60a5fa;font-weight:700}
+.event-desc{font-size:13px;color:#d1d5db}
+.event.warn{background:#2d1f00}
+.event.warn .event-day{color:#fbbf24}
+.event.alert{background:#2d0a0a}
+.event.alert .event-day{color:#f87171}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:#1e1e1e;color:#9ca3af;padding:6px 8px;text-align:left;font-weight:600;border-bottom:1px solid #333}
+td{padding:6px 8px;border-bottom:1px solid #1e1e1e;vertical-align:top}
+tr:last-child td{border-bottom:none}
+.code{color:#60a5fa;font-weight:700;white-space:nowrap}
+.up{color:#34d399}
+.down{color:#f87171}
+.neutral{color:#9ca3af}
+.tag{display:inline-block;padding:1px 6px;border-radius:3px;font-size:10px;font-weight:700}
+.tag-a{background:#1e3a5f;color:#60a5fa}
+.tag-b{background:#1a3a1a;color:#34d399}
+.tag-d{background:#2a2a1a;color:#fbbf24}
+.scenario{background:#1a1a1a;border-radius:8px;padding:12px;margin-bottom:10px}
+.scenario-label{font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px;display:inline-block;margin-bottom:8px}
+.scenario-up .scenario-label{background:#1a3a1a;color:#34d399}
+.scenario-down .scenario-label{background:#3a1a1a;color:#f87171}
+.flow{display:flex;flex-direction:column;gap:4px}
+.flow-item{display:flex;gap:8px;font-size:12px}
+.flow-time{min-width:72px;color:#60a5fa;font-weight:600}
+.flow-desc{color:#d1d5db}
+.targets{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px}
+.target-card{background:#1e1e1e;border-radius:6px;padding:8px}
+.target-name{font-size:11px;color:#9ca3af;margin-bottom:4px}
+.target-p1{font-size:12px;color:#fbbf24}
+.target-p2{font-size:11px;color:#9ca3af;margin-top:2px}
+.gureen-list{display:flex;flex-direction:column;gap:4px}
+.gureen-item{display:flex;align-items:center;gap:8px;padding:5px 8px;background:#1a1a1a;border-radius:6px}
+.g-rank{min-width:28px;font-size:11px;color:#9ca3af}
+.g-code{min-width:36px;font-size:12px;color:#60a5fa;font-weight:700}
+.g-name{flex:1;font-size:12px;color:#d1d5db}
+.g-score{font-size:11px;color:#fbbf24;min-width:36px;text-align:right}
+.g-verdict{font-size:10px;padding:1px 5px;border-radius:3px;white-space:nowrap}
+.verdict-entry{background:#1a3a1a;color:#34d399}
+.verdict-oshi{background:#2a2a1a;color:#fbbf24}
+.stock-cards{display:flex;flex-direction:column;gap:8px}
+.stock-card{background:#1a1a1a;border-radius:8px;padding:10px 12px}
+.sc-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.sc-code{font-size:14px;font-weight:700;color:#60a5fa}
+.sc-name{font-size:12px;color:#9ca3af}
+.sc-price{font-size:14px;font-weight:700;color:#fff}
+.sc-range{font-size:11px;color:#9ca3af;margin-bottom:4px}
+.sc-verdict{font-size:12px;padding:3px 8px;border-radius:4px;display:inline-block;margin-bottom:6px}
+.sc-body{font-size:12px;color:#d1d5db;line-height:1.6}
+.sc-body b{color:#fbbf24}
+pre.note{background:#1e1e1e;border-radius:6px;padding:10px;font-size:11px;color:#9ca3af;overflow-x:auto;white-space:pre-wrap;word-break:break-all}
+</style>
+</head>
+<body>
+
+<h1>📋 相場メモ <span>trading notes</span></h1>
+
+<div class="toc">
+  <h2>目次</h2>
+  <ul>
+    <li><a href="#m20261206">2026/12/06</a></li>
+  </ul>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<div class="memo" id="m20261206">
+<div class="memo-header">
+  <div class="memo-date">2026 / 12 / 06（土）</div>
+  <div class="memo-title">FOMC週・メジャーSQ・キオクシア自社株買い 戦術整理</div>
+</div>
+<div class="memo-body">
+
+<div class="section">
+  <div class="sec-title">今週のイベント</div>
+  <div class="events">
+    <div class="event"><span class="event-day">月 12/08</span><span class="event-desc">キオクシア寄り付き（PTS+14%の反動）</span></div>
+    <div class="event"><span class="event-day">火・水</span><span class="event-desc">FOMC前 様子見・新規ポジション控え</span></div>
+    <div class="event warn"><span class="event-day">木 12/10</span><span class="event-desc">FOMC結果発表（日本早朝）＋ドットチャート</span></div>
+    <div class="event alert"><span class="event-day">金 12/11</span><span class="event-desc">メジャーSQ（12月第2金曜）</span></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-title">銘柄カテゴリ</div>
+  <table>
+    <tr><th>カテゴリ</th><th>銘柄</th><th>FOMC↑</th><th>FOMC↓</th></tr>
+    <tr>
+      <td><span class="tag tag-a">AI高ベータ</span></td>
+      <td class="code">6622 ダイヘン<br>6508 明電舎</td>
+      <td class="up">木曜10〜11時</td>
+      <td class="down">金曜後場〜来週</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-b">NAND独自</span></td>
+      <td class="code">285A キオクシア</td>
+      <td class="up">月曜確認後</td>
+      <td class="down">9,000円台</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-b">内需DF</span></td>
+      <td class="code">ぐりーん銘柄<br>（全10銘柄）</td>
+      <td class="neutral">継続保有</td>
+      <td class="up">待機場所に最適</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-d">グロース医薬</span></td>
+      <td class="code">5592 くすりの窓口</td>
+      <td class="up">追加可</td>
+      <td class="down">グロース売り注意</td>
+    </tr>
+  </table>
+</div>
+
+<div class="section">
+  <div class="sec-title">シナリオA：FOMC ポジティブ（ハト派）</div>
+  <div class="scenario scenario-up">
+    <span class="scenario-label">▲ 上昇</span>
+    <div class="flow">
+      <div class="flow-item"><span class="flow-time">木 寄り付き</span><span class="flow-desc">方向確認のみ。飛びつき厳禁</span></div>
+      <div class="flow-item"><span class="flow-time">木 10〜11時</span><span class="flow-desc">ダイヘン・明電舎・キオクシア打診（値固まり確認後）</span></div>
+      <div class="flow-item"><span class="flow-time">金 MSQ当日</span><span class="flow-desc">SQ値フローで上昇継続しやすい。追加 or 利確判断</span></div>
+      <div class="flow-item"><span class="flow-time">5592</span><span class="flow-desc">グロース回帰。3,000円方向狙える</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-title">シナリオB：FOMC ネガティブ（タカ派）</div>
+  <div class="scenario scenario-down">
+    <span class="scenario-label">▼ 下落</span>
+    <div class="flow">
+      <div class="flow-item"><span class="flow-time">木 朝</span><span class="flow-desc">ギャップダウン。半導体系は触らない</span></div>
+      <div class="flow-item"><span class="flow-time">木〜金前場</span><span class="flow-desc">MSQが下を加速させる可能性あり</span></div>
+      <div class="flow-item"><span class="flow-time">金 後場</span><span class="flow-desc">MSQ需給一巡→最初の打診タイミング</span></div>
+      <div class="flow-item"><span class="flow-time">来週月〜火</span><span class="flow-desc">地合い確認後の本格エントリー</span></div>
+    </div>
+  </div>
+  <div class="targets">
+    <div class="target-card">
+      <div class="target-name">285A キオクシア</div>
+      <div class="target-p1">打診 9,000円</div>
+      <div class="target-p2">本番 8,500円</div>
+    </div>
+    <div class="target-card">
+      <div class="target-name">6622 ダイヘン</div>
+      <div class="target-p1">打診 2,000円</div>
+      <div class="target-p2">本番 1,900円</div>
+    </div>
+    <div class="target-card">
+      <div class="target-name">6508 明電舎</div>
+      <div class="target-p1">打診 7,500円</div>
+      <div class="target-p2">本番 7,000円</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-title">木曜朝スキャル（FOMC高ボラを活かす）</div>
+  <div class="flow" style="background:#1a1a1a;border-radius:8px;padding:10px">
+    <div class="flow-item"><span class="flow-time">0〜5分</span><span class="flow-desc">方向確認のみ（触らない）</span></div>
+    <div class="flow-item"><span class="flow-time">5〜15分</span><span class="flow-desc">初動オーバーシュート一服後に順張り</span></div>
+    <div class="flow-item"><span class="flow-time">30分以降</span><span class="flow-desc">ボラ落ち着きスキャルの旨みが薄れる</span></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-title">月曜 キオクシア（285A）戦術</div>
+  <pre class="note">自社株買い 2.2兆円・発行済25%（12/21〜2027/3末）
+米国上場（ADS）申請も同時発表 → PTS +14%
+
+⚠ 落とし穴
+  ① 買い付け開始は12/21。月曜にサポートなし
+  ② 取得株を米国でADS売り出し用 → 大株主の出口の可能性
+
+戦術
+  9,000〜9,300円まで落ちたら小枚数打診
+  損切り: 9,000円割れ
+  本番: FOMC通過後</pre>
+</div>
+
+<div class="section">
+  <div class="sec-title">ぐりーん銘柄（今週 全10銘柄 → 全部内需・DF）</div>
+  <div class="gureen-list">
+    <div class="gureen-item"><span class="g-rank">#1</span><span class="g-code">4519</span><span class="g-name">中外製薬</span><span class="g-score">92.5</span><span class="g-verdict verdict-entry">即エントリー</span></div>
+    <div class="gureen-item"><span class="g-rank">#2</span><span class="g-code">2503</span><span class="g-name">キリンHD</span><span class="g-score">91.5</span><span class="g-verdict verdict-entry">即エントリー</span></div>
+    <div class="gureen-item"><span class="g-rank">#3</span><span class="g-code">4536</span><span class="g-name">参天製薬</span><span class="g-score">67.7</span><span class="g-verdict verdict-oshi">押し目待ち</span></div>
+    <div class="gureen-item"><span class="g-rank">#4</span><span class="g-code">4816</span><span class="g-name">東映アニメ</span><span class="g-score">67.1</span><span class="g-verdict verdict-oshi">押し目待ち</span></div>
+    <div class="gureen-item"><span class="g-rank">#5</span><span class="g-code">9041</span><span class="g-name">近鉄GHD</span><span class="g-score">66.2</span><span class="g-verdict verdict-oshi">押し目待ち</span></div>
+    <div class="gureen-item"><span class="g-rank">#6</span><span class="g-code">9064</span><span class="g-name">ヤマトHD</span><span class="g-score">65.8</span><span class="g-verdict verdict-oshi">押し目待ち</span></div>
+    <div class="gureen-item"><span class="g-rank">#7</span><span class="g-code">4680</span><span class="g-name">ラウンドワン</span><span class="g-score">65.5</span><span class="g-verdict verdict-oshi">押し目待ち</span></div>
+    <div class="gureen-item"><span class="g-rank">#8</span><span class="g-code">2871</span><span class="g-name">ニチレイ</span><span class="g-score">63.5</span><span class="g-verdict verdict-oshi">押し目待ち</span></div>
+    <div class="gureen-item"><span class="g-rank">#9</span><span class="g-code">7419</span><span class="g-name">ノジマ</span><span class="g-score">61.4</span><span class="g-verdict verdict-oshi">押し目待ち</span></div>
+    <div class="gureen-item"><span class="g-rank">#10</span><span class="g-code">9432</span><span class="g-name">NTT</span><span class="g-score">56.4</span><span class="g-verdict verdict-oshi">押し目待ち</span></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-title">個別銘柄メモ</div>
+  <div class="stock-cards">
+
+    <div class="stock-card">
+      <div class="sc-head"><div><span class="sc-code">6622</span> <span class="sc-name">ダイヘン</span></div><span class="sc-price">2,201円</span></div>
+      <div class="sc-range">高値 3,958 → 安値 1,634 → 現在 2,201（-44%）</div>
+      <div class="sc-verdict" style="background:#1e3a5f;color:#60a5fa">AI高ベータ / 電力インフラ</div>
+      <div class="sc-body">業績過去最高継続（2027/3期営利250億計画）。半導体エッチング電源が主力。<br>売出の需給悪化はほぼ織り込み済み。<b>短期スイング向き。中期は明電舎優位。</b></div>
+    </div>
+
+    <div class="stock-card">
+      <div class="sc-head"><div><span class="sc-code">6508</span> <span class="sc-name">明電舎</span></div><span class="sc-price">8,018円</span></div>
+      <div class="sc-range">高値 12,800 → 現在 8,018（-37%）コンセンサス目標 11,833（+48%）</div>
+      <div class="sc-verdict" style="background:#1e3a5f;color:#60a5fa">AI高ベータ / 電力インフラ</div>
+      <div class="sc-body">4期連続最高益（2027/3期経常290億計画）。大和14,000・SMBC日興13,000。<b>中期（1〜2ヶ月）向き。8,000円台は仕込みゾーン。</b></div>
+    </div>
+
+    <div class="stock-card">
+      <div class="sc-head"><div><span class="sc-code">285A</span> <span class="sc-name">キオクシア</span></div><span class="sc-price">9,743円</span></div>
+      <div class="sc-range">高値 37,567 → 安値 2,866 → 現在 9,743</div>
+      <div class="sc-verdict" style="background:#1a3a1a;color:#34d399">NAND独自サイクル</div>
+      <div class="sc-body">NAND需給タイト継続（2027年まで価格下がらず）。SNDK週+20%が裏付け。<br>自社株買い2.2兆円（12/21〜）・米国上場申請。<b>AI半導体とは別サイクル。</b></div>
+    </div>
+
+    <div class="stock-card">
+      <div class="sc-head"><div><span class="sc-code">5592</span> <span class="sc-name">くすりの窓口</span></div><span class="sc-price">2,130円</span></div>
+      <div class="sc-range">高値 3,100 → 現在 2,130（-31%）PER 6.78倍 ROE 26%</div>
+      <div class="sc-verdict" style="background:#2a2a1a;color:#fbbf24">グロース医薬品（二面性）</div>
+      <div class="sc-body">12/4配当増額（40→44円）・業績+12%上方修正。<br><b>FOMC↑なら3,000円方向。FOMC↓はグロース売りに巻き込まれ注意。</b></div>
+    </div>
+
+    <div class="stock-card">
+      <div class="sc-head"><div><span class="sc-code">4784</span> <span class="sc-name">GMOインターネット</span></div><span class="sc-price">361円</span></div>
+      <div class="sc-range">高値 999 → 年初来安値 356（12/2）→ 現在 361（-64%）</div>
+      <div class="sc-verdict" style="background:#3a1a1a;color:#f87171">様子見</div>
+      <div class="sc-body">お名前.com不正アクセス（26,739件）特損30.5億。本業GPUクラウド好調（+20%）。<br><b>急大反発なし。Q4決算（2月）が最初の勝負。356円を割らず確認後に打診。</b></div>
+    </div>
+
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-title">電力インフラ vs 半導体直撃</div>
+  <table>
+    <tr><th></th><th>電力インフラ（ダイヘン・明電舎）</th><th>半導体直撃（キオクシア・アドバン）</th></tr>
+    <tr><td>業績根拠</td><td>DC電力需要＝実需、AI依存低</td><td>NAND市況・AI投資サイクル直結</td></tr>
+    <tr><td>下落リスク</td><td class="up">AI急落でも電力需要は消えない</td><td class="down">半導体サイクル転換で業績ごと崩れる</td></tr>
+    <tr><td>上昇幅</td><td class="neutral">穏やか（+48〜80%余地）</td><td class="up">爆発力大</td></tr>
+    <tr><td>向き</td><td>安全性重視スイング</td><td>値幅重視スイング</td></tr>
+  </table>
+</div>
+
+</div>
+</div>
+
+<div style="padding:20px 16px;text-align:center;font-size:11px;color:#444">
+  stock_scanner memo — generated by Claude Code
+</div>
+</body>
+</html>
