@@ -153,6 +153,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans',sans-serif;bac
 .upside-row{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:#374151}
 .upside-pct{font-weight:800;color:#15803d}
 .bottom-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:5px;font-size:11px;color:#374151;padding-top:5px;border-top:1px solid #bbf7d0}
+/* ヒーロー数値 */
+.upside-hero{display:flex;align-items:stretch;border-radius:8px;overflow:hidden;border:1px solid #86efac;margin:4px 0 6px}
+.upside-hero-item{flex:1;text-align:center;padding:8px 6px;background:linear-gradient(135deg,#f0fdf4,#dcfce7)}
+.upside-hero-item+.upside-hero-item{border-left:1px solid #86efac;background:linear-gradient(135deg,#f8fafc,#f1f5f9)}
+.upside-big-num{font-size:30px;font-weight:900;color:#15803d;line-height:1.1}
+.upside-big-label{font-size:10px;color:#166534;font-weight:600;margin-top:1px}
+.bottom-pct-num{font-size:22px;font-weight:800;color:#374151;line-height:1.1}
+.bottom-pct-num.near-bottom{color:#15803d}
 .no-data{text-align:center;padding:40px;color:#aaa;font-size:13px}
 .scroll-top{position:fixed;bottom:20px;right:16px;background:#1a6fb3;color:#fff;border:none;border-radius:50%;width:40px;height:40px;font-size:20px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3);display:none;z-index:200}
 
@@ -203,7 +211,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans',sans-serif;bac
     <div class="modal-cmd">$env:PYTHONIOENCODING="utf-8"
 python screening_scanner.py</div>
     <div class="modal-note">
-      ※ PowerShell (C:\Users\h\stock_scanner) で上記を実行してください。<br>
+      ※ PowerShell (C:\Users\asd10\stock_scanner) で上記を実行してください。<br>
       ※ 完了後にさらに以下を実行してHTMLを再生成します：<br>
     </div>
     <div class="modal-cmd">python generate_screening.py</div>
@@ -394,17 +402,33 @@ function renderCard(s, rank, ranks){
       targets.push({label:'MA75', price:t.target_ma75, pct:t.upside_ma75});
     if (sr.resistances && sr.resistances.length && price > 0) {
       const pct = ((sr.resistances[0].price - price) / price * 100);
-      if (pct > 0) targets.push({label:'抵抗線', price:sr.resistances[0].price, pct:pct.toFixed(1)});
+      if (pct > 0) targets.push({label:'抵抗線', price:sr.resistances[0].price, pct:parseFloat(pct.toFixed(1))});
     }
     const w52high = s.weekly_52w_high;
     if (w52high && price > 0 && w52high > price) {
       const pct = ((w52high - price) / price * 100);
-      targets.push({label:'52週高値', price:w52high, pct:pct.toFixed(1)});
+      targets.push({label:'52週高値', price:w52high, pct:parseFloat(pct.toFixed(1))});
     }
     const dailyLow  = s.ytd_low;
     const weeklyLow = s.weekly_52w_low;
     if (!targets.length && !dailyLow) return '';
-    const targetHtml = targets.map(tgt =>
+
+    // ヒーロー数値: 最大上値余地 + 底値からの上昇%
+    const maxUpside = targets.length ? Math.max(...targets.map(t => t.pct)) : null;
+    const fromBottomPct = (dailyLow && price > 0) ? ((price - dailyLow) / dailyLow * 100) : null;
+
+    const heroHtml = `<div class="upside-hero">
+      ${maxUpside != null ? `<div class="upside-hero-item">
+        <div class="upside-big-num">+${maxUpside.toFixed(1)}%</div>
+        <div class="upside-big-label">最大上値余地</div>
+      </div>` : ''}
+      ${fromBottomPct != null ? `<div class="upside-hero-item">
+        <div class="bottom-pct-num${fromBottomPct <= 5 ? ' near-bottom' : ''}">${fromBottomPct >= 0 ? '+' : ''}${fromBottomPct.toFixed(1)}%</div>
+        <div class="upside-big-label">底値から上昇</div>
+      </div>` : ''}
+    </div>`;
+
+    const detailHtml = targets.map(tgt =>
       `<span>🎯 ${tgt.label}: ¥${Math.round(tgt.price).toLocaleString()} <b class="upside-pct">+${typeof tgt.pct==='number'?tgt.pct.toFixed(1):tgt.pct}%</b></span>`
     ).join('');
     const bottomHtml = (dailyLow || weeklyLow) ? `<div class="bottom-row">
@@ -413,7 +437,8 @@ function renderCard(s, rank, ranks){
     </div>` : '';
     return `<div class="upside-block">
       <div class="upside-title">📐 上値余地・底値</div>
-      <div class="upside-row">${targetHtml}</div>
+      ${heroHtml}
+      ${detailHtml ? `<div class="upside-row">${detailHtml}</div>` : ''}
       ${bottomHtml}
     </div>`;
   })();
