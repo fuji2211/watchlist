@@ -183,6 +183,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans',sans-serif;bac
 <div class="tabs">
   <div class="tab active" data-tab="candidates" onclick="switchTab('candidates')">🎯 該当銘柄（テクニカル順） <span class="tab-count" id="cnt-candidates">0</span></div>
   <div class="tab"        data-tab="runner_ups" onclick="switchTab('runner_ups')">📊 次点 <span class="tab-count" id="cnt-runner_ups">0</span></div>
+  <div class="tab"        data-tab="gori"       onclick="switchTab('gori')">🦍 Gori <span class="tab-count" id="cnt-gori">0</span></div>
 </div>
 
 <div class="stats-bar" id="stats-bar"></div>
@@ -297,7 +298,10 @@ function techScore(s) {
 
 function render(){
   const q = (document.getElementById('search').value||'').toLowerCase();
-  const list = DATA[curTab] || [];
+  const GORI_CODES = ['5280','8818','3482','8892','2379','2742','3349','8860'];
+  const list = curTab === 'gori'
+    ? [...(DATA.candidates||[]), ...(DATA.runner_ups||[])].filter(s => GORI_CODES.includes(s.code))
+    : DATA[curTab] || [];
 
   // 全銘柄のランクを事前計算（検索フィルター前）
   const rankMap = computeRanks(list);
@@ -317,6 +321,7 @@ function render(){
   // タブカウント更新
   document.getElementById('cnt-candidates').textContent = DATA.candidates?.length || 0;
   document.getElementById('cnt-runner_ups').textContent = DATA.runner_ups?.length || 0;
+  document.getElementById('cnt-gori').textContent = [...(DATA.candidates||[]), ...(DATA.runner_ups||[])].filter(s => ['5280','8818','3482','8892','2379','2742','3349','8860'].includes(s.code)).length;
 
   const el = document.getElementById('stock-list');
   if (!filtered.length){
